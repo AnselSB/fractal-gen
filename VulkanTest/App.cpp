@@ -15,7 +15,8 @@
 #include <fstream>
 #include <glm/glm.hpp>
 #include <array>
-
+#include "vertex.h"
+#include "fractal.h"
 
 const uint32_t WIDTH = 800;
 const uint32_t HEIGHT = 600;
@@ -29,44 +30,9 @@ const bool enableValidationLayers = true;
 #endif 
 
 
-struct Vertex {
-	glm::vec2 pos;
-	glm::vec3 col;
-
-	static VkVertexInputBindingDescription getBindingDescription() {
-		VkVertexInputBindingDescription bindingDescription{};
-		bindingDescription.binding = 0;
-		bindingDescription.stride = sizeof(Vertex);
-		bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
-		return bindingDescription;
-	}
-	
-
-	static std::array<VkVertexInputAttributeDescription, 2> getAttributeDescriptions() {
-		std::array<VkVertexInputAttributeDescription, 2> attributeDescriptions{};
-		// YOU HAVE TO MAKE SURE THE BINDING MATCHES FOR THE BINDING DESCRIPTION AND THE ATTRIBUTE DESCRIPTION
-		attributeDescriptions[0].binding = 0;
-		attributeDescriptions[0].location = 0;
-		attributeDescriptions[0].format = VK_FORMAT_R32G32_SFLOAT;
-		attributeDescriptions[0].offset = offsetof(Vertex, pos);
-
-		attributeDescriptions[1].binding = 0;
-		attributeDescriptions[1].location = 1;
-		attributeDescriptions[1].format = VK_FORMAT_R32G32B32_SFLOAT;
-		attributeDescriptions[1].offset = offsetof(Vertex, col);
-
-		return attributeDescriptions;
-		
-	}
 
 
-};
-
-const std::vector<Vertex> vertices = { 
-	{{0.0f, -0.5f}, {1.0f, 0.0f, 0.0f}},
-	{{0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}},
-	{{-0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}} 
-};
+std::vector<Vertex> vertices = {};
 
 
 const std::vector<const char*> validationLayers = {
@@ -1083,8 +1049,11 @@ void App::cleanupSwapChain() {
 
 
 void App::createVertexBuffer() {
-
+	genSerpinsky(vertices, Vertex{ {0.0f, -0.5f}, {1.0f, 0.0f, 0.0f} },
+		Vertex{ {0.5f, 0.5f}, {0.0f, 1.0f, 0.0f} },
+		Vertex{ {-0.5f, 0.5f}, {0.0f, 0.0f, 1.0f} }, 8);
 	VkDeviceSize bufferSize = sizeof(vertices[0]) * vertices.size();
+
 
 	VkBuffer stagingBuffer;
 	VkDeviceMemory stagingBufferMemory;
