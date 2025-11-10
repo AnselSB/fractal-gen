@@ -28,12 +28,10 @@ const bool enableValidationLayers = false;
 #else 
 const bool enableValidationLayers = true;
 #endif 
-
-
-
-
+const int MAX_DEPTH = 8;
+const int MAX_SIZE = getSerpinskySize(MAX_DEPTH);
 std::vector<Vertex> vertices = {};
-
+int currentDepth = 0;
 
 const std::vector<const char*> validationLayers = {
 	"VK_LAYER_KHRONOS_validation"
@@ -214,7 +212,8 @@ void App::initVulkan() {
 	createFrameBuffers();
 
 	createCommandPool();
-	createVertexBuffer();
+
+
 	createCommandBuffers();
 	createSyncObjects();
 }
@@ -251,7 +250,17 @@ void App::mainLoop() {
 	// have an event loop that continues until eventually the window closes or an error is thrown
 	while (!glfwWindowShouldClose(window)) {
 		glfwPollEvents(); // there should be a way to also send out this signal ourselves without clicking the "x" button
+		vertices.clear();
+		if (isJustPressed(GLFW_KEY_UP)) {
+			std::cout << "UP IS PRESSED" << "\n";
+			currentDepth = (currentDepth + 1) % MAX_DEPTH;
+		}
+		else if (isJustPressed(GLFW_KEY_DOWN)) {
+			std::cout << "DOWN IS PRESSED" << "\n";
+			currentDepth = currentDepth == 0 ? MAX_DEPTH - 1 : currentDepth - 1;
+		}
 		drawFrame();
+		glfwWaitEvents();
 	}
 
 	vkDeviceWaitIdle(device);
@@ -283,6 +292,16 @@ void App::drawFrame() {
 
 	// can now get a buffer, need to reset the command buffer so we can record it
 	vkResetCommandBuffer(commandBuffers[currentFrame], 0);
+	
+	// generate the points
+	genSerpinsky(vertices, Vertex{ {0.0f, -0.5f}, {1.0f, 0.0f, 0.0f} },
+		Vertex{ {0.5f, 0.5f}, {0.0f, 1.0f, 0.0f} },
+		Vertex{ {-0.5f, 0.5f}, {0.0f, 0.0f, 1.0f} }, currentDepth);
+	const int initSize = vertices.size();
+	for (int i = 0; i < MAX_SIZE - initSize; i++) {
+		vertices.push_back(Vertex{});
+	}
+	createVertexBuffer();
 	// record the command buffer wuth the available image from the swap chain
 	readCommandBuffer(commandBuffers[currentFrame], imageIndex);
 	// the buffer is recorded we can now submit this to the GPU and it will be able to render the image
@@ -380,6 +399,8 @@ void App::initWindow() {
 	window = glfwCreateWindow(WIDTH, HEIGHT, "this is a title", nullptr, nullptr);
 	glfwSetWindowUserPointer(window, this);
 	glfwSetFramebufferSizeCallback(window, frameBufferResizeCallback);
+	initKeyMaps();
+	glfwSetKeyCallback(window, keyCallback);
 }
 
 bool App::checkValidationLayerSupport() {
@@ -1049,10 +1070,9 @@ void App::cleanupSwapChain() {
 
 
 void App::createVertexBuffer() {
-	genSerpinsky(vertices, Vertex{ {0.0f, -0.5f}, {1.0f, 0.0f, 0.0f} },
-		Vertex{ {0.5f, 0.5f}, {0.0f, 1.0f, 0.0f} },
-		Vertex{ {-0.5f, 0.5f}, {0.0f, 0.0f, 1.0f} }, 8);
-	VkDeviceSize bufferSize = sizeof(vertices[0]) * vertices.size();
+
+	
+	VkDeviceSize bufferSize = sizeof(Vertex) * (size_t)MAX_SIZE;
 
 
 	VkBuffer stagingBuffer;

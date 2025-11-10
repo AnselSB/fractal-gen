@@ -32,3 +32,18 @@ void genSerpinsky(std::vector<Vertex>& vertices, Vertex A, Vertex B, Vertex C, i
 	genSerpinsky(vertices, C, D, F, depth - 1);
 
 }
+
+void genPythagTree(std::vector<Vertex>& vertices, Vertex A, Vertex B, Vertex C, Vertex D, int depth) {
+
+
+}
+
+int getSerpinskySize(int depth) {
+	int size = 1;
+	for (int i = 0; i < depth + 1; i++) {
+		size = size * 3;
+	}
+	return size;
+}
+
+

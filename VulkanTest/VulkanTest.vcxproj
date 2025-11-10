@@ -134,11 +134,13 @@
   <ItemGroup>
     <ClCompile Include="App.cpp" />
     <ClCompile Include="fractal.cpp" />
+    <ClCompile Include="InputHandler.cpp" />
     <ClCompile Include="Main.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h" />
     <ClInclude Include="fractal.h" />
+    <ClInclude Include="InputHandler.h" />
     <ClInclude Include="vertex.h" />
   </ItemGroup>
   <ItemGroup>
